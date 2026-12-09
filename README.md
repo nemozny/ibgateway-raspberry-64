@@ -30,6 +30,18 @@ $ wget https://download2.interactivebrokers.com/installers/ibgateway/latest-stan
 $ wget https://download2.interactivebrokers.com/installers/tws/latest-standalone/tws-latest-standalone-linux-x64.sh
 ```
 
+#### December 2026: native ARM Gateway
+IBKR also publishes a **native ARM build of the Gateway** (with its own bundled ARM JRE), so for the Gateway you no longer need the x64 installer, Bellsoft JDK or the Java 17 workaround:
+```
+$ wget https://download2.interactivebrokers.com/installers/ibgateway/latest-standalone/ibgateway-latest-standalone-linux-arm.sh
+$ chmod +x ibgateway-latest-standalone-linux-arm.sh
+$ env -u DISPLAY ./ibgateway-latest-standalone-linux-arm.sh -q -dir ~/Jts-ibg/ibgateway/1053
+```
+* Use the **`latest`** channel. The `stable` channel was an older version (10.50) when I tried.
+* `env -u DISPLAY` is required if you are in an SSH session with X11 forwarding, otherwise the installer crashes with `GraphicsEnvironment` errors.
+* I install it into a separate folder (`~/Jts-ibg`) so it does not mix with the x64 TWS in `~/Jts`.
+* There is **no ARM installer for TWS** (the URL returns 404), so TWS still needs the x64 installer + Bellsoft JDK below.
+
 &nbsp;
 
 ### Bellsoft Liberica JDK
@@ -103,11 +115,71 @@ to the shortcut command. For example the full command will look like this
 env app_java_home="/usr/lib/jvm/bellsoft-java25-full-aarch64" "/home/nemozny/Jts/1051/tws" -J-DjtsConfigDir="/home/nemozny/Jts" %U
 ```
 
+#### December 2026: TWS 10.53
+TWS has no ARM build and ibg-controller could not drive it (the launcher insists on the exact JVM version and the input agent never came up), so I start TWS by hand from the desktop shortcut. Edit the `Exec` line of `~/Desktop/Trader Workstation 10.53.desktop` to:
+```
+Exec=env app_java_home=/usr/lib/jvm/bellsoft-java25-full-aarch64 "/home/nemozny/Jts/1053/tws" -J-DjtsConfigDir="/home/nemozny/Jts" %U
+```
+Plain launcher + Bellsoft JDK 25 starts TWS on the ARM Pi. Java 17 passed via `INSTALL4J_JAVA_HOME_OVERRIDE` is rejected by the launcher.
+
 &nbsp;
 
 ### Configuring the gateway in headless mode
 #### October 2026
 IBC Project was retired last month by its owner. For now I am using the latest released version, but for the future I may need to investigate https://github.com/code-hustler-ft3d/ibg-controller or some docker image.
+
+#### December 2026: ibg-controller instead of IBC (Gateway only, no Docker)
+[ibg-controller](https://github.com/code-hustler-ft3d/ibg-controller) is the maintained replacement for IBC. It is documented for Docker, but it is just a Python script plus a small Java agent, so it runs fine directly on the Pi. It works with the native ARM Gateway above. It supports Gateway; TWS is listed as "code in place, untested" and did **not** work for me (see TWS below).
+```
+$ sudo apt install matchbox-window-manager      # python3 is already there
+$ git clone https://github.com/code-hustler-ft3d/ibg-controller ~/ibg-controller
+$ cd ~/ibg-controller && make                   # builds the agent jar, needs a JDK (Bellsoft is fine)
+```
+Credentials and settings go to an env file, e.g. `~/.config/ibg-controller.env` (`chmod 600`):
+```
+TRADING_MODE=paper
+TWS_MAJOR_VRSN=1053
+TWS_PATH=/home/<user>/Jts-ibg
+TWS_USERID=...
+TWS_PASSWORD=...
+TWS_SERVER_PAPER=cdc1.ibllc.com     # your account's region: ndc1 / cdc1 / zdc1 / hdc1 .ibllc.com
+EXISTING_SESSION_DETECTED_ACTION=primary
+TIME_ZONE=Europe/Prague
+CONTROLLER_HEALTH_SERVER_PORT=8080
+CONTROLLER_HEALTH_SERVER_HOST=127.0.0.1
+#TWOFACTOR_CODE=                    # base32 TOTP secret, for unattended 2FA
+#IBG_DISPLAY=:0                     # see launcher below
+```
+The Docker image's `run.sh` just starts a virtual display, a window manager and the controller, so a local launcher does the same:
+```
+#!/bin/bash
+set -Eeo pipefail
+set -a; . "$HOME/.config/ibg-controller.env"; set +a
+export DISPLAY="${IBG_DISPLAY:-:1}" TWS_PATH="${TWS_PATH:-$HOME/Jts}"
+export GATEWAY_INPUT_AGENT_JAR="$HOME/ibg-controller/dist/gateway-input-agent.jar"
+export GATEWAY_INPUT_AGENT_SOCKET="/tmp/ibg-input-${TRADING_MODE}.sock"
+export CONTROLLER_READY_FILE="/tmp/ibg-ready-${TRADING_MODE}"
+rm -f "$CONTROLLER_READY_FILE"
+if [ "$DISPLAY" = ":1" ]; then
+  rm -f /tmp/.X1-lock
+  Xvfb "$DISPLAY" -ac -screen 0 1024x768x16 &
+  trap 'kill $(jobs -p) 2>/dev/null' EXIT
+  for _ in $(seq 20); do [ -S /tmp/.X11-unix/X1 ] && break; sleep 0.5; done
+  matchbox-window-manager -use_titlebar no >/dev/null 2>&1 &
+  sleep 1
+else
+  export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+  xdpyinfo >/dev/null 2>&1 || { echo "Display $DISPLAY not reachable" >&2; exit 1; }
+fi
+exec python3 "$HOME/ibg-controller/dist/gateway_controller.py"
+```
+* Default: Gateway runs on its own invisible Xvfb `:1`. With `IBG_DISPLAY=:0` it uses your desktop session instead (LXDE, visible over VNC) - no extra window manager is needed there.
+* The API is on `127.0.0.1:4002` (paper) / `4001` (live). Ctrl+C logs out cleanly.
+* Wrong credentials make the controller stop in `HALTED` state without retrying (to avoid locking the account). Fix the env file and start again.
+* Use a wrong `TWS_SERVER_*` and the login fails as well - see the ibg-controller `docs/BOOTSTRAP.md` for finding the right region.
+* Only one 2FA method may be enabled on the IBKR account for unattended login.
+
+The sections below describe the older IBC way, which still works for the x64 Gateway/TWS.
 
 
 I was not able to start gateway headless without [IBC](https://github.com/IbcAlpha/IBC), because IBC passes additional arguments to gateway Java executable, so it is possible to use the Bellsoft JDK instead of the bundled JRE.
