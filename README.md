@@ -179,8 +179,10 @@ exec python3 "$HOME/ibg-controller/dist/gateway_controller.py"
 * Use a wrong `TWS_SERVER_*` and the login fails as well - see the ibg-controller `docs/BOOTSTRAP.md` for finding the right region.
 * Only one 2FA method may be enabled on the IBKR account for unattended login.
 
-The sections below describe the older IBC way, which still works for the x64 Gateway/TWS.
+The older IBC way (optional, still works for the x64 Gateway/TWS) is collapsed below.
 
+<details>
+<summary>Optional: IBC setup (older way)</summary>
 
 I was not able to start gateway headless without [IBC](https://github.com/IbcAlpha/IBC), because IBC passes additional arguments to gateway Java executable, so it is possible to use the Bellsoft JDK instead of the bundled JRE.
 
@@ -244,6 +246,8 @@ After updating to IBC 3.24.2 + tws/gateway 10.51 + Bellsoft JDK 25 I am experien
 To fix this you need to install the app using Bellsoft JDK 25, but **run the application using Bellsoft JDK 17**. Do not ask me why.  
 Change JAVA_PATH to "java17" - JAVA_PATH=/usr/lib/jvm/bellsoft-**java17**-full-aarch64/bin in your gatewaystart.sh. And in your desktop shortcut.
 
+</details>
+
 &nbsp;
 
 ### Start the gateway from a script or cron
@@ -252,6 +256,9 @@ In my python scripts I am starting the gateway before any actual processing star
 In any case, if you execute your scripts from a remote shell, not from shell on your physical/virtual screen, you need to pass the DISPLAY variable to project the application on the X display. You also need to avoid the modern Wayland, since Wayland is a communication protocol and not a server like X11, so AFAIK you can NOT do the above with Wayland. Wayland does not provide the DISPLAY variable and WAYLAND_DISPLAY does not work.
 
 For further reading see [https://github.com/nemozny/vnc-share-physical-monitor](https://github.com/nemozny/vnc-share-physical-monitor).
+
+<details>
+<summary>Optional: IBC scripts on DISPLAY :0</summary>
 
 Update your IBC scripts (twsstart.sh and gatewaystart.sh), at the very end of the script you can see:
 ```
@@ -273,3 +280,4 @@ This will run the app in your X session.
 
 You can then kill the app by running a shell command "pkill java".
 
+</details>
