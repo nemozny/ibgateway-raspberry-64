@@ -112,7 +112,7 @@ env app_java_home="/usr/lib/jvm/bellsoft-java25-full-aarch64"
 ```
 to the shortcut command. For example the full command will look like this
 ```
-env app_java_home="/usr/lib/jvm/bellsoft-java25-full-aarch64" "/home/nemozny/Jts/1051/tws" -J-DjtsConfigDir="/home/nemozny/Jts" %U
+env app_java_home="/usr/lib/jvm/bellsoft-java25-full-aarch64" "/home/nemozny/Jts/1053/tws" -J-DjtsConfigDir="/home/nemozny/Jts" %U
 ```
 
 #### December 2026: TWS 10.53
@@ -144,7 +144,7 @@ TWS_USERID=...
 TWS_PASSWORD=...
 TWS_SERVER_PAPER=cdc1.ibllc.com     # your account's region: ndc1 / cdc1 / zdc1 / hdc1 .ibllc.com
 EXISTING_SESSION_DETECTED_ACTION=primary
-TIME_ZONE=Europe/Prague
+TIME_ZONE=Europe/Berlin
 CONTROLLER_HEALTH_SERVER_PORT=8080
 CONTROLLER_HEALTH_SERVER_HOST=127.0.0.1
 #TWOFACTOR_CODE=                    # base32 TOTP secret, for unattended 2FA
@@ -199,7 +199,7 @@ $ chmod +x scripts/*.sh
 
 Edit ibc/gatewaystart.sh or twsstart.sh and at the head of the file there are some basic configuration parameters:
 ```
-TWS_MAJOR_VRSN=1051
+TWS_MAJOR_VRSN=1053
 IBC_INI=~/ibc/config.ini
 TRADING_MODE=
 TWOFA_TIMEOUT_ACTION=exit
@@ -215,7 +215,7 @@ JAVA_PATH=
 HIDE=
 ```
 
-Update TWS_MAJOR_VRSN=1051 for 10.51 version (current).
+Update TWS_MAJOR_VRSN=1053 for 10.53 version (current).
 
 BTW, you can use these values / scripts to run several gateways in parallel, with different configurations, IB logins and on different ports. Just create config-paper.ini with corresponding gatewaystart-paper.sh and config-live.ini with gatewaystart-live.sh.
 
