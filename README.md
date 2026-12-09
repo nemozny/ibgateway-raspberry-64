@@ -10,6 +10,20 @@ Read this and other Raspberry Pi guides here
 
 &nbsp;
 
+### Contents
+* [Install OS](#install-os)
+* [Agentic installation](#agentic-installation)
+* [Download ibgateway/tws](#download-ibgatewaytws)
+* [Bellsoft Liberica JDK](#bellsoft-liberica-jdk)
+* [Run the Gateway/TWS installer](#run-the-gatewaytws-installer)
+* [Running TWS / Gateway in GUI](#running-tws--gateway-in-gui)
+* [Desktop session (LXDE on X11) with RealVNC](#desktop-session-lxde-on-x11-with-realvnc)
+* [Starting the gateway with ibg-controller](#starting-the-gateway-with-ibg-controller)
+* [Start the gateway from a script or cron](#start-the-gateway-from-a-script-or-cron)
+* [Credits](#credits)
+
+&nbsp;
+
 ### Credits
 This thread helped me immensely - https://groups.io/g/twsapi/topic/install_tws_or_ib_gateway_on/25165590
 
@@ -47,6 +61,7 @@ $ env -u DISPLAY ./ibgateway-latest-standalone-linux-arm.sh -q -dir ~/Jts-ibg/ib
 * I install it into a separate folder (`~/Jts-ibg`) so it does not mix with the x64 TWS in `~/Jts`.
 * There is **no ARM installer for TWS** (the URL returns 404), so TWS still needs the x64 installer + Bellsoft JDK below.
 
+&nbsp;
 &nbsp;
 
 ### Bellsoft Liberica JDK
@@ -92,6 +107,7 @@ After a successful installation you can find your new JDK in /usr/lib/jvm/bellso
 Back in 2023 I had to run the installer using Oracle JDK and then run the actual gateway/TWS using Bellsoft Java. That was no longer necessary in 2025, you can use Bellsoft for both. If you run into problems with the installer, you can try using Oracle JDK (ie. app_java_home="/opt/jdk1.8.0_441"). Download from [https://www.oracle.com/java/technologies/downloads/#java25](https://www.oracle.com/java/technologies/downloads/).
 
 &nbsp;
+&nbsp;
 
 ### Run the Gateway/TWS installer
 #### October 2026
@@ -108,6 +124,7 @@ You might need to change "sh" to "bash", based on your circumstances.
 
 The same applies to the TWS installer.
 
+&nbsp;
 &nbsp;
 
 ### Running TWS / Gateway in GUI
@@ -127,6 +144,7 @@ Exec=env app_java_home=/usr/lib/jvm/bellsoft-java25-full-aarch64 "/home/nemozny/
 ```
 Plain launcher + Bellsoft JDK 25 starts TWS on the ARM Pi. Java 17 passed via `INSTALL4J_JAVA_HOME_OVERRIDE` is rejected by the launcher.
 
+&nbsp;
 &nbsp;
 
 ### Desktop session (LXDE on X11) with RealVNC
@@ -255,6 +273,9 @@ JAVA_PATH=/usr/lib/jvm/bellsoft-java25-full-aarch64/bin
 ```
 or whichever version you have used.
 
+&nbsp;
+&nbsp;
+
 ### Running the gateway
 
 ```
@@ -273,6 +294,7 @@ Change JAVA_PATH to "java17" - JAVA_PATH=/usr/lib/jvm/bellsoft-**java17**-full-a
 
 </details>
 
+&nbsp;
 &nbsp;
 
 ### Start the gateway from a script or cron
