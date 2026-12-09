@@ -21,6 +21,11 @@ This thread helped me immensely - https://groups.io/g/twsapi/topic/install_tws_o
 
 &nbsp;
 
+### Agentic installation
+In December 2026 I did not follow this guide by hand. After installing the OS I gave [GitHub Copilot CLI](https://github.com/features/copilot/cli) a link to this guide (plus my config repo) and it handled all the installations and setup itself: packages, Java, the IB Gateway/TWS installers, ibg-controller, the desktop/VNC setup and the shortcuts. I only supplied the credentials and checked the results. The sections below were updated with what it found along the way.
+
+&nbsp;
+
 ### Download ibgateway/tws
 There is a new [download portal](https://www.interactivebrokers.com/en/trading/download-tws.php?p=offline-latest).
 
